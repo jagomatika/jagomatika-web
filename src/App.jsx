@@ -2712,6 +2712,13 @@ const handleShareTopic = async () => {
               .split(/\n{2,}/)
               .map((p) => p.trim())
               .filter(Boolean);
+            // Satukan baris di dalam tag <svg>...</svg> sebelum teks dipecah per baris
+const normalizedText = rawContent.replace(/<svg[\s\S]*?<\/svg>/gi, (svgBlock) =>
+  svgBlock.replace(/\s*\n\s*/g, ' ')
+);
+
+// Lanjutkan proses split('\n') menggunakan normalizedText
+const lines = normalizedText.split('\n');  
             const parsedFormulas = edFormula
               .split('\n')
               .map((f) => f.trim())
