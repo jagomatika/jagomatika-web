@@ -2708,16 +2708,39 @@ const handleShareTopic = async () => {
             newTop.examples = list;
           } else if (editorTarget === 'section') {
             const list = [...(top.sections || [])];
-            const parsedParagraphs = edParagraph
-              .split(/\n{2,}/)
-              .map((p) => p.trim())
-              .filter(Boolean);
-              
-            const parsedFormulas = edFormula
-            .replace(/<svg[\s\S]*?<\/svg>/gi, (svg) => svg.replace(/\s*\n\s*/g, ' '))
-              .split('\n')
-              .map((f) => f.trim())
-              .filter(Boolean);
+
+            const satukanSvg = (daftarBaris) => {
+              const hasil = [];
+              let tampungSvg = '';
+              let sedangSvg = false;
+
+              for (const baris of daftarBaris) {
+                const teks = baris.trim();
+                if (!teks) continue;
+
+                if (teks.includes('<svg')) sedangSvg = true;
+
+                if (sedangSvg) {
+                  tampungSvg += (tampungSvg ? ' ' : '') + teks;
+                  if (teks.includes('</svg>')) {
+                    hasil.push(tampungSvg);
+                    tampungSvg = '';
+                    sedangSvg = false;
+                  }
+                } else {
+                  hasil.push(teks);
+                }
+              }
+
+              if (tampungSvg) hasil.push(tampungSvg);
+              return hasil;
+            };
+
+            const rawParagraphs = (edParagraph || '').split(/\n{2,}/);
+            const parsedParagraphs = satukanSvg(rawParagraphs);
+
+            const rawFormulas = (edFormula || '').split('\n');
+            const parsedFormulas = satukanSvg(rawFormulas);
 
             const secObj = {
               heading: edHeading,
